@@ -20,7 +20,34 @@
  *   { type: "status", status: "..." }         → lifecycle updates
  */
 
-const { spawn } = require("child_process");
+const { spawn, execSync } = require("child_process");
+const path = require("path");
+
+// --- Resolve claude binary path ---
+// Chrome launches native hosts with a minimal env that won't have
+// the user's shell PATH. We resolve the absolute path at startup.
+let claudePath = "claude";
+try {
+  claudePath = execSync("which claude 2>/dev/null || command -v claude 2>/dev/null", {
+    env: {
+      ...process.env,
+      PATH: [
+        process.env.PATH,
+        path.join(process.env.HOME || "", ".local", "bin"),
+        path.join(process.env.HOME || "", ".npm-global", "bin"),
+        "/usr/local/bin",
+        "/opt/homebrew/bin",
+        path.join(process.env.HOME || "", ".nvm", "versions", "node", "current", "bin"),
+      ]
+        .filter(Boolean)
+        .join(":"),
+    },
+  })
+    .toString()
+    .trim();
+} catch {
+  // Fall through — will fail at spawn time with a clear error
+}
 
 // --- Native Messaging I/O helpers ---
 
@@ -66,8 +93,8 @@ function readMessage(callback) {
 function runClaude(promptText) {
   sendMessage({ type: "status", status: "spawning_claude" });
 
-  // Use --print flag for non-interactive single-prompt mode
-  const child = spawn("claude", ["--print", promptText], {
+  // Use -p (print mode): non-interactive, single prompt, stdout only
+  const child = spawn(claudePath, ["-p", promptText], {
     stdio: ["pipe", "pipe", "pipe"],
     env: { ...process.env },
   });

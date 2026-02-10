@@ -6,7 +6,9 @@
   "scripts": {
     "install-host": "bash scripts/install-host.sh",
     "install-host:linux": "bash scripts/install-host.sh linux",
-    "install-host:macos": "bash scripts/install-host.sh macos"
+    "install-host:macos": "bash scripts/install-host.sh macos",
+    "test:ping": "node scripts/test-host.js",
+    "test:prompt": "node scripts/test-host.js \"What is 2+2? Reply with just the number.\""
   },
   "license": "MIT"
 }
