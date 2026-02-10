@@ -111,7 +111,30 @@ input.addEventListener("keydown", (e) => {
   if (e.key === "Enter") handleSend();
 });
 
-// Auto-ping on open to check connection
-setWaiting(true);
-addMessage("Pinging native host...", "system");
-sendToBackground("ping");
+// On popup open: check for cached response first, then ping
+chrome.runtime.sendMessage(
+  { from: "popup", type: "get_last_response" },
+  (resp) => {
+    if (chrome.runtime.lastError) {
+      // Background not ready — just ping
+    } else if (resp && resp.ok && resp.lastResponse) {
+      const cached = resp.lastResponse;
+      // Show cached response if it's less than 2 minutes old
+      if (Date.now() - cached.timestamp < 120000) {
+        addMessage("[Restored from previous response]", "system");
+        if (cached.type === "response") {
+          setStatus("connected");
+          addMessage(cached.text, "assistant");
+        } else if (cached.type === "error") {
+          setStatus("error");
+          addMessage("Error: " + cached.message, "error");
+        }
+      }
+    }
+
+    // Always ping to verify current connection
+    setWaiting(true);
+    addMessage("Pinging native host...", "system");
+    sendToBackground("ping");
+  }
+);

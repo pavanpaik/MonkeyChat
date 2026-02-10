@@ -51,8 +51,26 @@ try {
 
 // --- Native Messaging I/O helpers ---
 
+// Chrome enforces a 1MB limit on native messaging payloads.
+// Reserve some bytes for JSON envelope overhead.
+const MAX_PAYLOAD_BYTES = 1024 * 1024 - 512;
+
 function sendMessage(obj) {
-  const json = JSON.stringify(obj);
+  let json = JSON.stringify(obj);
+
+  // If the message exceeds Chrome's 1MB limit, truncate the text field
+  if (Buffer.byteLength(json, "utf8") > MAX_PAYLOAD_BYTES && obj.text) {
+    const overhead = Buffer.byteLength(JSON.stringify({ ...obj, text: "" }), "utf8");
+    const maxText = MAX_PAYLOAD_BYTES - overhead - 100; // extra margin
+    let truncated = obj.text;
+    while (Buffer.byteLength(truncated, "utf8") > maxText) {
+      truncated = truncated.slice(0, Math.floor(truncated.length * 0.9));
+    }
+    obj.text = truncated + "\n\n[Truncated — response exceeded 1MB native messaging limit]";
+    obj.truncated = true;
+    json = JSON.stringify(obj);
+  }
+
   const buf = Buffer.alloc(4 + Buffer.byteLength(json, "utf8"));
   buf.writeUInt32LE(Buffer.byteLength(json, "utf8"), 0);
   buf.write(json, 4, "utf8");

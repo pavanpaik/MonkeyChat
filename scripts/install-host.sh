@@ -14,7 +14,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-HOST_SCRIPT="$PROJECT_DIR/native-host/monkeychat-host.js"
+HOST_SCRIPT="$PROJECT_DIR/native-host/monkeychat-host.sh"
 MANIFEST_SRC="$PROJECT_DIR/native-host/com.monkeychat.host.json"
 HOST_NAME="com.monkeychat.host"
 
