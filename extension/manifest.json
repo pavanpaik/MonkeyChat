@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "MonkeyChat",
+  "version": "0.1.0",
+  "description": "Local-first Claude CLI bridge via Native Messaging",
+  "permissions": [
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "MonkeyChat"
+  },
+  "icons": {}
+}

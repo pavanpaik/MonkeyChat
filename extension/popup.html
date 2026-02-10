@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>MonkeyChat</h1>
+    <div id="status-dot" title="Disconnected"></div>
+  </header>
+
+  <div id="log">
+    <div class="msg system">Click "Ping" or type a prompt to test the connection.</div>
+  </div>
+
+  <div id="input-bar">
+    <input id="prompt-input" type="text" placeholder="Ask Claude anything..." autocomplete="off" />
+    <button id="send-btn">Send</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

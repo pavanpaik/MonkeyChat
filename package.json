@@ -1,0 +1,12 @@
+{
+  "name": "monkeychat",
+  "version": "0.1.0",
+  "description": "Chrome extension PoC: Native Messaging bridge to Claude CLI",
+  "private": true,
+  "scripts": {
+    "install-host": "bash scripts/install-host.sh",
+    "install-host:linux": "bash scripts/install-host.sh linux",
+    "install-host:macos": "bash scripts/install-host.sh macos"
+  },
+  "license": "MIT"
+}
